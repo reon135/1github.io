@@ -1,1 +1,379 @@
-# 1github.io
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メモ帳</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+    background: #f0f2f5;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  button:hover { background: #f5f5f5; border-color: #bbb; }
+
+  .btn-primary {
+    background: #4a90d9;
+    color: #fff;
+    border-color: #4a90d9;
+  }
+
+  .btn-primary:hover { background: #3a7bc8; }
+
+  .btn-danger {
+    color: #d9534f;
+    border-color: #d9534f;
+  }
+
+  .btn-danger:hover { background: #fdf2f2; }
+
+  .container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: 280px;
+    background: #fff;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .search-input:focus { border-color: #4a90d9; }
+
+  .note-list {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .note-list li {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  .note-list li:hover { background: #f5f7fa; }
+
+  .note-list li.active { background: #e8f0fe; }
+
+  .note-list li .note-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .note-list li .note-preview {
+    font-size: 12px;
+    color: #888;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .note-list li .note-date {
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 4px;
+  }
+
+  .editor-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+  }
+
+  .editor-toolbar {
+    padding: 10px 20px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .title-input {
+    width: 100%;
+    border: none;
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    outline: none;
+  }
+
+  .title-input::placeholder { color: #ccc; }
+
+  .editor-content {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+  }
+
+  .editor-content textarea {
+    width: 100%;
+    height: 100%;
+    border: none;
+    resize: none;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #444;
+    outline: none;
+    font-family: inherit;
+  }
+
+  .editor-content textarea::placeholder { color: #ccc; }
+
+  .empty-state {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+    font-size: 16px;
+  }
+
+  .note-count {
+    padding: 10px 16px;
+    font-size: 12px;
+    color: #999;
+    border-top: 1px solid #eee;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 640px) {
+    .sidebar { width: 100%; }
+    .container { flex-direction: column; }
+    .sidebar.hidden { display: none; }
+    .editor-area.hidden { display: none; }
+    .mobile-back {
+      display: inline-flex !important;
+    }
+  }
+
+  .mobile-back { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>メモ帳</h1>
+  <div class="header-actions">
+    <button class="btn-primary" id="newBtn">+ 新規メモ</button>
+  </div>
+</header>
+
+<div class="container">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <input type="text" class="search-input" id="searchInput" placeholder="メモを検索...">
+    </div>
+    <ul class="note-list" id="noteList"></ul>
+    <div class="note-count" id="noteCount"></div>
+  </aside>
+
+  <main class="editor-area" id="editorArea">
+    <div class="empty-state" id="emptyState">メモを選択するか、新規作成してください</div>
+    <div id="editorWrap" style="display:none; flex-direction:column; flex:1;">
+      <div class="editor-toolbar">
+        <button class="mobile-back" id="backBtn">← 戻る</button>
+        <input type="text" class="title-input" id="titleInput" placeholder="タイトル">
+      </div>
+      <div class="editor-content">
+        <textarea id="contentInput" placeholder="ここにメモを入力..."></textarea>
+      </div>
+      <div style="padding:10px 20px; border-top:1px solid #eee; display:flex; justify-content:flex-end;">
+        <button class="btn-danger" id="deleteBtn">削除</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const STORAGE_KEY = 'notepad_notes';
+
+  let notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let activeId = null;
+
+  const noteList = document.getElementById('noteList');
+  const noteCount = document.getElementById('noteCount');
+  const searchInput = document.getElementById('searchInput');
+  const titleInput = document.getElementById('titleInput');
+  const contentInput = document.getElementById('contentInput');
+  const editorWrap = document.getElementById('editorWrap');
+  const emptyState = document.getElementById('emptyState');
+  const sidebar = document.getElementById('sidebar');
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+  }
+
+  function formatDate(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString('ja-JP') + ' ' + d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderList() {
+    const query = searchInput.value.toLowerCase();
+    const filtered = notes.filter(n =>
+      n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query)
+    );
+
+    noteList.innerHTML = '';
+    filtered.sort((a, b) => b.updatedAt - a.updatedAt).forEach(note => {
+      const li = document.createElement('li');
+      if (note.id === activeId) li.classList.add('active');
+      li.innerHTML = `
+        <div class="note-title">${escapeHtml(note.title || '無題')}</div>
+        <div class="note-preview">${escapeHtml(note.content.substring(0, 60) || 'メモなし')}</div>
+        <div class="note-date">${formatDate(note.updatedAt)}</div>
+      `;
+      li.addEventListener('click', () => selectNote(note.id));
+      noteList.appendChild(li);
+    });
+
+    noteCount.textContent = `${notes.length} 件のメモ`;
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function selectNote(id) {
+    activeId = id;
+    const note = notes.find(n => n.id === id);
+    if (!note) return;
+
+    titleInput.value = note.title;
+    contentInput.value = note.content;
+    emptyState.style.display = 'none';
+    editorWrap.style.display = 'flex';
+    renderList();
+
+    // mobile
+    if (window.innerWidth <= 640) {
+      sidebar.classList.add('hidden');
+    }
+  }
+
+  function createNote() {
+    const note = {
+      id: Date.now().toString(),
+      title: '',
+      content: '',
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    notes.unshift(note);
+    save();
+    selectNote(note.id);
+    titleInput.focus();
+  }
+
+  function deleteNote() {
+    if (!activeId) return;
+    if (!confirm('このメモを削除しますか？')) return;
+    notes = notes.filter(n => n.id !== activeId);
+    activeId = null;
+    save();
+    emptyState.style.display = 'flex';
+    editorWrap.style.display = 'none';
+    renderList();
+
+    if (window.innerWidth <= 640) {
+      sidebar.classList.remove('hidden');
+    }
+  }
+
+  function updateActive() {
+    if (!activeId) return;
+    const note = notes.find(n => n.id === activeId);
+    if (!note) return;
+    note.title = titleInput.value;
+    note.content = contentInput.value;
+    note.updatedAt = Date.now();
+    save();
+    renderList();
+  }
+
+  let debounceTimer;
+  function onInput() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(updateActive, 300);
+  }
+
+  titleInput.addEventListener('input', onInput);
+  contentInput.addEventListener('input', onInput);
+  document.getElementById('newBtn').addEventListener('click', createNote);
+  document.getElementById('deleteBtn').addEventListener('click', deleteNote);
+  document.getElementById('backBtn').addEventListener('click', () => {
+    sidebar.classList.remove('hidden');
+    editorWrap.style.display = 'none';
+    emptyState.style.display = 'flex';
+    activeId = null;
+    renderList();
+  });
+  searchInput.addEventListener('input', renderList);
+
+  renderList();
+</script>
+
+</body>
+</html>
