@@ -1,1 +1,1182 @@
-# 1github.io
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>たびログ - 旅の記録アプリ</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --accent: #f59e0b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --success: #10b981;
+  --danger: #ef4444;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--primary), #7c3aed);
+  color: white;
+  padding: 20px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-lg);
+}
+
+.header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.header p {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+/* Tab Navigation */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  display: flex;
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-light);
+  font-size: 11px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.tab-btn.active {
+  color: var(--primary);
+}
+
+.tab-btn .icon {
+  font-size: 22px;
+}
+
+/* Pages */
+.page {
+  display: none;
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.card h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card .date {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.card .location {
+  font-size: 13px;
+  color: var(--primary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card .body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.card .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tag {
+  background: #eff6ff;
+  color: var(--primary);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.card-actions button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-edit {
+  background: #eff6ff;
+  color: var(--primary);
+}
+
+.btn-delete {
+  background: #fef2f2;
+  color: var(--danger);
+}
+
+/* Destination Cards */
+.dest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dest-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dest-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.dest-img {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+}
+
+.dest-info {
+  padding: 10px;
+}
+
+.dest-info h4 {
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.dest-info p {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* Plan Items */
+.plan-item {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.plan-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.plan-check.done {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+  font-size: 12px;
+}
+
+.plan-content {
+  flex: 1;
+}
+
+.plan-content.done {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.plan-content h4 {
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.plan-content p {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.plan-delete {
+  background: none;
+  border: none;
+  color: var(--text-light);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+}
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.stat-card .stat-icon {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.stat-card .stat-num {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.stat-card .stat-label {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* Forms */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--card);
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal {
+  background: var(--card);
+  border-radius: 16px 16px 0 0;
+  padding: 24px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+.modal h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+/* Search */
+.search-bar {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 10px 12px 10px 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--card);
+}
+
+.search-bar .search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+}
+
+/* Section */
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-title .add-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-light);
+}
+
+.empty-state .empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Budget */
+.budget-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.budget-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.budget-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* Expense list */
+.expense-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.expense-item:last-child {
+  border-bottom: none;
+}
+
+.expense-cat {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.expense-amount {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Photo grid */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  margin-top: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.photo-item {
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #dbeafe, #fce7f3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+/* Timeline */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid white;
+  box-shadow: var(--shadow);
+}
+
+.timeline-item .time {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+
+.timeline-item .event {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .dest-grid { grid-template-columns: repeat(3, 1fr); }
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>たびログ</h1>
+  <p>あなたの旅の思い出を記録しよう</p>
+</div>
+
+<!-- Home Page -->
+<div id="page-home" class="page active">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🌍</div>
+      <div class="stat-num" id="stat-trips">0</div>
+      <div class="stat-label">旅の回数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📍</div>
+      <div class="stat-num" id="stat-places">0</div>
+      <div class="stat-label">訪れた場所</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📝</div>
+      <div class="stat-num" id="stat-notes">0</div>
+      <div class="stat-label">旅の記録</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-num" id="stat-budget">0</div>
+      <div class="stat-label">総費用(万)</div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <span>人気の旅先</span>
+  </div>
+  <div class="dest-grid">
+    <div class="dest-card" onclick="addDestTrip('京都')">
+      <div class="dest-img">⛩️</div>
+      <div class="dest-info"><h4>京都</h4><p>寺社巡り・文化</p></div>
+    </div>
+    <div class="dest-card" onclick="addDestTrip('沖縄')">
+      <div class="dest-img">🏖️</div>
+      <div class="dest-info"><h4>沖縄</h4><p>ビーチ・自然</p></div>
+    </div>
+    <div class="dest-card" onclick="addDestTrip('北海道')">
+      <div class="dest-img">🏔️</div>
+      <div class="dest-info"><h4>北海道</h4><p>グルメ・大自然</p></div>
+    </div>
+    <div class="dest-card" onclick="addDestTrip('東京')">
+      <div class="dest-img">🗼</div>
+      <div class="dest-info"><h4>東京</h4><p>都会・エンタメ</p></div>
+    </div>
+    <div class="dest-card" onclick="addDestTrip('パリ')">
+      <div class="dest-img">🗼</div>
+      <div class="dest-info"><h4>パリ</h4><p>芸術・グルメ</p></div>
+    </div>
+    <div class="dest-card" onclick="addDestTrip('ハワイ')">
+      <div class="dest-img">🌺</div>
+      <div class="dest-info"><h4>ハワイ</h4><p>リゾート・海</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Journal Page -->
+<div id="page-journal" class="page">
+  <div class="section-title">
+    <span>旅の記録</span>
+    <button class="add-btn" onclick="openModal('journal')">+</button>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="journal-search" placeholder="記録を検索..." oninput="renderJournals()">
+  </div>
+  <div id="journal-list"></div>
+</div>
+
+<!-- Plan Page -->
+<div id="page-plan" class="page">
+  <div class="section-title">
+    <span>旅の計画</span>
+    <button class="add-btn" onclick="openModal('plan')">+</button>
+  </div>
+  <div id="plan-list"></div>
+</div>
+
+<!-- Budget Page -->
+<div id="page-budget" class="page">
+  <div class="section-title">
+    <span>旅の費用</span>
+    <button class="add-btn" onclick="openModal('expense')">+</button>
+  </div>
+  <div class="card" id="budget-summary">
+    <h3>今月の支出</h3>
+    <div class="budget-bar"><div class="budget-fill" id="budget-fill" style="width:0%;background:var(--success)"></div></div>
+    <div class="budget-info">
+      <span id="budget-spent">¥0</span>
+      <span>予算: <span id="budget-total">¥100,000</span></span>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:8px">支出一覧</h3>
+    <div id="expense-list"></div>
+  </div>
+</div>
+
+<!-- Settings Page -->
+<div id="page-settings" class="page">
+  <div class="section-title"><span>設定</span></div>
+  <div class="card">
+    <div class="form-group">
+      <label>月間予算 (円)</label>
+      <input type="number" id="setting-budget" value="100000" onchange="saveBudgetSetting()">
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:8px">データ管理</h3>
+    <button class="btn-secondary" onclick="exportData()" style="margin-top:0">データをエクスポート</button>
+    <button class="btn-secondary" onclick="document.getElementById('import-file').click()">データをインポート</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn-secondary" onclick="clearAllData()" style="color:var(--danger)">全データを削除</button>
+  </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchPage('home')">
+    <span class="icon">🏠</span>ホーム
+  </button>
+  <button class="tab-btn" onclick="switchPage('journal')">
+    <span class="icon">📝</span>記録
+  </button>
+  <button class="tab-btn" onclick="switchPage('plan')">
+    <span class="icon">📋</span>計画
+  </button>
+  <button class="tab-btn" onclick="switchPage('budget')">
+    <span class="icon">💰</span>費用
+  </button>
+  <button class="tab-btn" onclick="switchPage('settings')">
+    <span class="icon">⚙️</span>設定
+  </button>
+</div>
+
+<!-- Journal Modal -->
+<div class="modal-overlay" id="modal-journal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="journal-modal-title">旅の記録を追加</h2>
+    <input type="hidden" id="journal-edit-id">
+    <div class="form-group">
+      <label>タイトル</label>
+      <input type="text" id="j-title" placeholder="旅のタイトル">
+    </div>
+    <div class="form-group">
+      <label>場所</label>
+      <input type="text" id="j-location" placeholder="訪れた場所">
+    </div>
+    <div class="form-group">
+      <label>日付</label>
+      <input type="date" id="j-date">
+    </div>
+    <div class="form-group">
+      <label>感想・メモ</label>
+      <textarea id="j-body" placeholder="旅の思い出を書こう..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>タグ（カンマ区切り）</label>
+      <input type="text" id="j-tags" placeholder="グルメ, 観光, 温泉">
+    </div>
+    <div class="form-group">
+      <label>評価</label>
+      <select id="j-rating">
+        <option value="5">★★★★★ 最高！</option>
+        <option value="4">★★★★☆ とても良い</option>
+        <option value="3">★★★☆☆ 良い</option>
+        <option value="2">★★☆☆☆ まあまあ</option>
+        <option value="1">★☆☆☆☆ いまいち</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="saveJournal()">保存する</button>
+    <button class="btn-secondary" onclick="closeModal('journal')">キャンセル</button>
+  </div>
+</div>
+
+<!-- Plan Modal -->
+<div class="modal-overlay" id="modal-plan">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>計画を追加</h2>
+    <div class="form-group">
+      <label>やること</label>
+      <input type="text" id="p-title" placeholder="例: ホテルを予約する">
+    </div>
+    <div class="form-group">
+      <label>旅先</label>
+      <input type="text" id="p-dest" placeholder="例: 京都">
+    </div>
+    <div class="form-group">
+      <label>期限</label>
+      <input type="date" id="p-date">
+    </div>
+    <button class="btn-primary" onclick="savePlan()">追加する</button>
+    <button class="btn-secondary" onclick="closeModal('plan')">キャンセル</button>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>支出を追加</h2>
+    <div class="form-group">
+      <label>内容</label>
+      <input type="text" id="e-title" placeholder="例: 新幹線チケット">
+    </div>
+    <div class="form-group">
+      <label>金額 (円)</label>
+      <input type="number" id="e-amount" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label>カテゴリ</label>
+      <select id="e-category">
+        <option value="交通">🚃 交通</option>
+        <option value="宿泊">🏨 宿泊</option>
+        <option value="食事">🍽️ 食事</option>
+        <option value="観光">🎫 観光</option>
+        <option value="買い物">🛍️ 買い物</option>
+        <option value="その他">📦 その他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>日付</label>
+      <input type="date" id="e-date">
+    </div>
+    <button class="btn-primary" onclick="saveExpense()">追加する</button>
+    <button class="btn-secondary" onclick="closeModal('expense')">キャンセル</button>
+  </div>
+</div>
+
+<script>
+// Data
+let journals = JSON.parse(localStorage.getItem('tabi-journals') || '[]');
+let plans = JSON.parse(localStorage.getItem('tabi-plans') || '[]');
+let expenses = JSON.parse(localStorage.getItem('tabi-expenses') || '[]');
+let budgetLimit = parseInt(localStorage.getItem('tabi-budget') || '100000');
+
+// Save helpers
+function save() {
+  localStorage.setItem('tabi-journals', JSON.stringify(journals));
+  localStorage.setItem('tabi-plans', JSON.stringify(plans));
+  localStorage.setItem('tabi-expenses', JSON.stringify(expenses));
+  localStorage.setItem('tabi-budget', budgetLimit);
+}
+
+// Page switching
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn')[
+    ['home','journal','plan','budget','settings'].indexOf(name)
+  ].classList.add('active');
+  if (name === 'home') updateStats();
+  if (name === 'budget') renderBudget();
+}
+
+// Modal
+function openModal(type) {
+  document.getElementById('modal-' + type).classList.add('active');
+  if (type === 'journal') {
+    document.getElementById('journal-modal-title').textContent = '旅の記録を追加';
+    document.getElementById('journal-edit-id').value = '';
+    document.getElementById('j-date').value = new Date().toISOString().split('T')[0];
+  }
+  if (type === 'expense') {
+    document.getElementById('e-date').value = new Date().toISOString().split('T')[0];
+  }
+}
+
+function closeModal(type) {
+  document.getElementById('modal-' + type).classList.remove('active');
+  if (type === 'journal') {
+    ['j-title','j-location','j-body','j-tags'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('journal-edit-id').value = '';
+  }
+  if (type === 'plan') {
+    ['p-title','p-dest','p-date'].forEach(id => document.getElementById(id).value = '');
+  }
+  if (type === 'expense') {
+    ['e-title','e-amount'].forEach(id => document.getElementById(id).value = '');
+  }
+}
+
+// Journals
+function saveJournal() {
+  const title = document.getElementById('j-title').value.trim();
+  const location = document.getElementById('j-location').value.trim();
+  const date = document.getElementById('j-date').value;
+  const body = document.getElementById('j-body').value.trim();
+  const tags = document.getElementById('j-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const rating = parseInt(document.getElementById('j-rating').value);
+  const editId = document.getElementById('journal-edit-id').value;
+
+  if (!title) return alert('タイトルを入力してください');
+
+  if (editId) {
+    const idx = journals.findIndex(j => j.id === editId);
+    if (idx !== -1) {
+      journals[idx] = { ...journals[idx], title, location, date, body, tags, rating };
+    }
+  } else {
+    journals.unshift({ id: Date.now().toString(), title, location, date, body, tags, rating });
+  }
+  save();
+  closeModal('journal');
+  renderJournals();
+}
+
+function editJournal(id) {
+  const j = journals.find(j => j.id === id);
+  if (!j) return;
+  document.getElementById('journal-modal-title').textContent = '記録を編集';
+  document.getElementById('journal-edit-id').value = id;
+  document.getElementById('j-title').value = j.title;
+  document.getElementById('j-location').value = j.location || '';
+  document.getElementById('j-date').value = j.date || '';
+  document.getElementById('j-body').value = j.body || '';
+  document.getElementById('j-tags').value = (j.tags || []).join(', ');
+  document.getElementById('j-rating').value = j.rating || 5;
+  document.getElementById('modal-journal').classList.add('active');
+}
+
+function deleteJournal(id) {
+  if (!confirm('この記録を削除しますか？')) return;
+  journals = journals.filter(j => j.id !== id);
+  save();
+  renderJournals();
+}
+
+function renderJournals() {
+  const search = document.getElementById('journal-search').value.toLowerCase();
+  const list = document.getElementById('journal-list');
+  const filtered = journals.filter(j =>
+    !search || j.title.toLowerCase().includes(search) ||
+    (j.location || '').toLowerCase().includes(search) ||
+    (j.body || '').toLowerCase().includes(search) ||
+    (j.tags || []).some(t => t.toLowerCase().includes(search))
+  );
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><p>まだ記録がありません。<br>「+」ボタンから旅の思い出を追加しましょう！</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(j => `
+    <div class="card">
+      <div class="card-header">
+        <h3>${esc(j.title)}</h3>
+        <span class="date">${j.date || ''}</span>
+      </div>
+      ${j.location ? `<div class="location">📍 ${esc(j.location)}</div>` : ''}
+      ${j.body ? `<div class="body">${esc(j.body)}</div>` : ''}
+      ${j.rating ? `<div style="margin-top:6px;color:#f59e0b">${'★'.repeat(j.rating)}${'☆'.repeat(5-j.rating)}</div>` : ''}
+      ${j.tags && j.tags.length ? `<div class="tags">${j.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+      <div class="card-actions">
+        <button class="btn-edit" onclick="editJournal('${j.id}')">編集</button>
+        <button class="btn-delete" onclick="deleteJournal('${j.id}')">削除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Plans
+function savePlan() {
+  const title = document.getElementById('p-title').value.trim();
+  const dest = document.getElementById('p-dest').value.trim();
+  const date = document.getElementById('p-date').value;
+  if (!title) return alert('やることを入力してください');
+  plans.push({ id: Date.now().toString(), title, dest, date, done: false });
+  save();
+  closeModal('plan');
+  renderPlans();
+}
+
+function togglePlan(id) {
+  const p = plans.find(p => p.id === id);
+  if (p) p.done = !p.done;
+  save();
+  renderPlans();
+}
+
+function deletePlan(id) {
+  plans = plans.filter(p => p.id !== id);
+  save();
+  renderPlans();
+}
+
+function renderPlans() {
+  const list = document.getElementById('plan-list');
+  if (plans.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>計画がありません。<br>「+」ボタンから旅の計画を立てましょう！</p></div>`;
+    return;
+  }
+  list.innerHTML = plans.map(p => `
+    <div class="plan-item">
+      <div class="plan-check ${p.done ? 'done' : ''}" onclick="togglePlan('${p.id}')">${p.done ? '✓' : ''}</div>
+      <div class="plan-content ${p.done ? 'done' : ''}">
+        <h4>${esc(p.title)}</h4>
+        <p>${p.dest ? '📍 ' + esc(p.dest) : ''}${p.dest && p.date ? ' ・ ' : ''}${p.date || ''}</p>
+      </div>
+      <button class="plan-delete" onclick="deletePlan('${p.id}')">×</button>
+    </div>
+  `).join('');
+}
+
+// Expenses
+function saveExpense() {
+  const title = document.getElementById('e-title').value.trim();
+  const amount = parseInt(document.getElementById('e-amount').value) || 0;
+  const category = document.getElementById('e-category').value;
+  const date = document.getElementById('e-date').value;
+  if (!title || !amount) return alert('内容と金額を入力してください');
+  expenses.unshift({ id: Date.now().toString(), title, amount, category, date });
+  save();
+  closeModal('expense');
+  renderBudget();
+}
+
+function deleteExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  save();
+  renderBudget();
+}
+
+function renderBudget() {
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+  const pct = Math.min((total / budgetLimit) * 100, 100);
+  const color = pct > 80 ? 'var(--danger)' : pct > 50 ? 'var(--accent)' : 'var(--success)';
+
+  document.getElementById('budget-spent').textContent = '¥' + total.toLocaleString();
+  document.getElementById('budget-total').textContent = '¥' + budgetLimit.toLocaleString();
+  document.getElementById('budget-fill').style.width = pct + '%';
+  document.getElementById('budget-fill').style.background = color;
+
+  const list = document.getElementById('expense-list');
+  if (expenses.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>支出がありません</p></div>';
+    return;
+  }
+  list.innerHTML = expenses.map(e => `
+    <div class="expense-item">
+      <div>
+        <div style="font-size:14px;font-weight:500">${esc(e.title)}</div>
+        <div class="expense-cat">${e.category} ・ ${e.date || ''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="expense-amount">¥${e.amount.toLocaleString()}</span>
+        <button class="plan-delete" onclick="deleteExpense('${e.id}')">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Stats
+function updateStats() {
+  document.getElementById('stat-trips').textContent = journals.length;
+  const places = new Set(journals.map(j => j.location).filter(Boolean));
+  document.getElementById('stat-places').textContent = places.size;
+  document.getElementById('stat-notes').textContent = journals.filter(j => j.body).length;
+  const totalExpense = expenses.reduce((s, e) => s + e.amount, 0);
+  document.getElementById('stat-budget').textContent = Math.round(totalExpense / 10000);
+}
+
+// Settings
+function saveBudgetSetting() {
+  budgetLimit = parseInt(document.getElementById('setting-budget').value) || 100000;
+  save();
+}
+
+// Add trip from destination card
+function addDestTrip(dest) {
+  document.getElementById('j-location').value = dest;
+  document.getElementById('j-date').value = new Date().toISOString().split('T')[0];
+  openModal('journal');
+}
+
+// Export/Import
+function exportData() {
+  const data = { journals, plans, expenses, budgetLimit };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tabilog-backup.json';
+  a.click();
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.journals) journals = data.journals;
+      if (data.plans) plans = data.plans;
+      if (data.expenses) expenses = data.expenses;
+      if (data.budgetLimit) budgetLimit = data.budgetLimit;
+      save();
+      renderJournals();
+      renderPlans();
+      renderBudget();
+      updateStats();
+      alert('データをインポートしました！');
+    } catch {
+      alert('ファイルの読み込みに失敗しました');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (!confirm('全てのデータを削除しますか？この操作は取り消せません。')) return;
+  journals = []; plans = []; expenses = [];
+  save();
+  renderJournals(); renderPlans(); renderBudget(); updateStats();
+}
+
+// Escape HTML
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.classList.remove('active');
+    }
+  });
+});
+
+// Init
+document.getElementById('setting-budget').value = budgetLimit;
+updateStats();
+renderJournals();
+renderPlans();
+renderBudget();
+</script>
+
+</body>
+</html>
